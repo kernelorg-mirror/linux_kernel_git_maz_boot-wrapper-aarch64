@@ -96,6 +96,25 @@ jump_kernel:
 	ldr	x0, =SCTLR_EL2_RESET
 	msr	sctlr_el2, x0
 
+	mov	x0, #0xff800000
+	str	wzr, [x0]
+	mov	x1, #0x80000000
+	str	x1, [x0, #8]
+
+	// set CPUECTLR_EL1
+	mov	x0, #(1 << 6)
+	msr	S3_1_C15_C2_1, x0
+	isb
+
+	// set L2CTLR_EL1
+	mrs	x0, S3_1_C11_C0_2
+	orr	x0, x0, #0x2
+	orr	x0, x0, #0x20
+	msr	S3_1_C11_C0_2, x0
+	isb
+	
+	mov	x0, x19
+	bl	jump_into_space
 	cpuid	x0, x1
 	bl	find_logical_id
 	bl	setup_stack		// Reset stack pointer
